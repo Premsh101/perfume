@@ -9,7 +9,7 @@ export const site = {
   descriptor: "Essential Oils & Attars",
   tagline: "100% organic essential oils and attars, made in our own wood-fired distilleries in Kannauj.",
   location: "Kannauj, Uttar Pradesh",
-  url: "https://example.com", // TODO: your production domain (used for SEO tags & sitemap)
+  url: "https://shrinikafragrances.com",
 
   contact: {
     // TODO: replace every value below with real business details.

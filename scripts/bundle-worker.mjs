@@ -41,5 +41,5 @@ export default {
   },
 };
 `);
-writeFileSync(join(OUT, "wrangler.json"), JSON.stringify({ name: "shrinika-fragrances", main: "index.js", compatibility_date: "2026-05-15", rules: [{ type: "Data", globs: ["**/*.bin"], fallthrough: false }], workers_dev: true, observability: { enabled: true } }, null, 2));
+writeFileSync(join(OUT, "wrangler.json"), JSON.stringify({ name: "shrinika-fragrances", main: "index.js", compatibility_date: "2026-05-15", rules: [{ type: "Data", globs: ["**/*.bin"], fallthrough: false }], workers_dev: true, routes: [{ pattern: "shrinikafragrances.com", custom_domain: true }, { pattern: "www.shrinikafragrances.com", custom_domain: true }], observability: { enabled: true } }, null, 2));
 console.log(`Bundled ${files.length} files → ${OUT}/`);

@@ -519,12 +519,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .trio__side--l svg { animation-delay: -2.3s; } .trio__side--r svg { animation-delay: -4.6s; }
 @keyframes bob { 50% { transform: translateY(-9px); } }
 
-.band { overflow: hidden; padding: clamp(22px, 3.4vw, 44px) 0; background: var(--paper-2); border-block: 1px solid var(--rule); }
-.band__row { display: flex; align-items: center; gap: clamp(22px, 3vw, 48px); width: max-content; font-family: var(--serif); font-size: clamp(2.6rem, 7vw, 6.2rem); line-height: 1.05; font-style: italic; color: var(--green-800); white-space: nowrap; transform: translate3d(var(--bx, 0px), 0, 0); will-change: transform; }
-.band__row--b { color: transparent; -webkit-text-stroke: 1px var(--gold-lo); transform: translate3d(calc(-40% - var(--bx, 0px)), 0, 0); margin-top: .12em; }
-.band__row i { width: .22em; height: .22em; rotate: 45deg; background: var(--gold); flex: none; }
-.band__row--b i { background: none; border: 1px solid var(--gold-lo); }
-
 .rail[data-draw] { border-top-color: var(--rule); position: relative; }
 .rail[data-draw]::before { content: ""; position: absolute; left: 0; top: -1px; width: 100%; height: 1px; background: var(--ink); transform: scaleX(var(--draw, 1)); transform-origin: left; }
 
@@ -601,6 +595,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   [data-tilt], .trio[data-tilt] * { transform: none !important; }
 }
 @media print {
-  .hdr, .wa-fab, .cta, .vapour, .band, .progress { display: none; }
+  .hdr, .wa-fab, .cta, .vapour, .progress { display: none; }
   .phero, .ohero, .hero, .sec--forest, .ftr, .purity { background: none !important; color: #000 !important; }
 }

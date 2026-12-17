@@ -158,18 +158,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 3D distillery: fetch three.js only when the section is close and WebGL works
   const d3 = document.querySelector("[data-d3]");
-  if (d3 && !calm && "IntersectionObserver" in window) {
+  if (d3) {
     const gl = (() => { try { const c = document.createElement("canvas"); return c.getContext("webgl2") || c.getContext("webgl"); } catch { return null; } })();
+    let asked = false;
+    const maybeLoad = () => {
+      if (asked || d3.getBoundingClientRect().top > window.innerHeight * 2.5) return;
+      asked = true;
+      window.removeEventListener("scroll", maybeLoad);
+      import(d3.dataset.src).then((m) => {
+        d3.classList.add("is-3d");
+        try { m.mount(d3); } catch (err) { d3.classList.remove("is-3d"); console.warn(err); }
+      }).catch((err) => console.warn(err));
+    };
     if (gl) {
-      const once = new IntersectionObserver(([en]) => {
-        if (!en.isIntersecting) return;
-        once.disconnect();
-        import(d3.dataset.src).then((m) => {
-          d3.classList.add("is-3d");
-          try { m.mount(d3); } catch (err) { d3.classList.remove("is-3d"); console.warn(err); }
-        }).catch(() => {});
-      }, { rootMargin: "150% 0px" });
-      once.observe(d3);
+      window.addEventListener("scroll", maybeLoad, { passive: true });
+      window.addEventListener("load", maybeLoad);
+      maybeLoad();
     }
   }
 
@@ -180,7 +184,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.appendChild(bar);
 
     const par = [...document.querySelectorAll("[data-parallax]")].map((el) => ({ el, k: parseFloat(el.dataset.parallax) || 0.1 }));
-    const bands = [...document.querySelectorAll("[data-band]")];
     const draws = [...document.querySelectorAll("[data-draw]")];
     const hero = document.querySelector(".hero");
     let ticking = false;
@@ -192,11 +195,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const r = (el.parentElement || el).getBoundingClientRect();
         if (r.bottom < -200 || r.top > vh + 200) return;
         el.style.setProperty("--py", `${((r.top + r.height / 2 - vh / 2) * k).toFixed(1)}px`);
-      });
-      bands.forEach((b) => {
-        const r = b.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > vh) return;
-        b.style.setProperty("--bx", `${((r.top - vh) * 0.35).toFixed(1)}px`);
       });
       draws.forEach((d) => {
         const r = d.getBoundingClientRect();

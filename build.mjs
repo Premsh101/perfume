@@ -243,11 +243,6 @@ function distillery3D(id = "ws") {
 </section>`;
 }
 
-function band() {
-  const row = oils.map((o) => `<span>${o.name}</span><i></i>`).join("");
-  return `<div class="band" data-band aria-hidden="true"><div class="band__row">${row}${row}${row}</div><div class="band__row band__row--b">${row}${row}${row}</div></div>`;
-}
-
 function kannaujSection() {
   return `<section class="sec sec--paper2 knj">
   <div class="wrap knj__in">
@@ -326,7 +321,6 @@ ${kannaujSection()}
   </div>
 </section>
 
-${band()}
 ${distillery3D("hws")}
 
 <section class="sec sec--paper2">
