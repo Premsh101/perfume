@@ -47,6 +47,8 @@ npm run deploy       # builds and deploys to Cloudflare Workers
 
 Or connect the GitHub repo in **Workers & Pages → Create → Import a repository**, with build command `npm run build` and deploy command `npx wrangler deploy`.
 
+If the static-asset upload fails (for example behind a proxy that rewrites auth headers), `npm run deploy:bundle` packs the site into a single Worker and deploys that instead. The live site at `shrinika-fragrances.*.workers.dev` was deployed this way.
+
 There are no secrets, databases or server code to configure. Security and caching headers are generated into `dist/_headers`.
 
 ## Images

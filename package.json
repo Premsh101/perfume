@@ -3,14 +3,17 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Website for an Indian essential oil & attar manufacturer — static site on Cloudflare Workers.",
-  "engines": { "node": ">=20" },
+  "description": "Website for an Indian essential oil & attar manufacturer \u2014 static site on Cloudflare Workers.",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "node build.mjs",
     "dev": "node build.mjs && wrangler dev",
     "preview": "node build.mjs && wrangler dev",
     "deploy": "node build.mjs && wrangler deploy",
-    "check": "node build.mjs && node scripts/check.mjs"
+    "check": "node build.mjs && node scripts/check.mjs",
+    "deploy:bundle": "node build.mjs && node scripts/bundle-worker.mjs && wrangler deploy --config .worker/wrangler.json"
   },
   "devDependencies": {
     "wrangler": "^4.92.0"
