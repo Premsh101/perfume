@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Rename to suit your Cloudflare account; this becomes <name>.<subdomain>.workers.dev
+  "name": "shrinika-naturals",
+  "compatibility_date": "2026-05-15",
+  // Static-assets-only Worker: no server code, no bindings, no secrets.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": true }
+}

@@ -1,43 +1,54 @@
-# Shrinika Fragrances
+# Shrinika Naturals — Essential Oils & Attars
 
-Full-stack fragrance storefront and connected admin studio. React/Vinext on Cloudflare Workers, D1 database, R2 product images, and Razorpay Standard Checkout integration.
+Website for a manufacturer of traditional Indian essential oils and attars: **Nagarmotha, Mehendi, Kewra and Oud**.
+It's a fast static site with no framework, served by Cloudflare Workers (static assets).
 
-## Experiences
+## Pages
 
-- `/`: cinematic homepage with interactive Three.js bottle and editable brand sections.
-- `/shop`, `/products/:slug`: catalogue filters, sorting, product notes, sizes, inventory and pricing.
-- `/cart`, `/checkout`: persistent basket, server-priced offers, delivery details, guest/account checkout.
-- `/account`: supported Sites ChatGPT sign-in and customer profile; order history.
-- `/orders/:id`, `/track`: customer-isolated orders, private guest access codes, fulfilment history, carrier link and printable invoice/receipt.
-- `/admin`: owner-authorised product/variant/stock management, drag/drop image uploads, promotions, fulfilment, payment reconciliation, site settings and visual CMS.
-- CMS: click-to-edit homepage text; drag or keyboard-reorder sections; hide/show sections; save draft or publish. Product and price saves apply directly.
+| URL | What's on it |
+| --- | --- |
+| `/` | Hero, the four oils, distillation craft, sourcing regions, why us, who we supply |
+| `/oils/` | Collection overview and comparison table |
+| `/oils/nagarmotha/`, `/oils/mehendi/`, `/oils/kewra/`, `/oils/oud/` | One page per oil: story, aroma radar and notes, harvest season, forms available, uses, specifications, sourcing |
+| `/sourcing/` | Where each oil comes from, seasons, traceability |
+| `/why-us/` | Strengths, 6-step process, manufacturer vs trader comparison, FAQ |
+| `/contact/` | Enquiry form (sends via WhatsApp or email), contact details, FAQ |
+| `/credits/` | Photo licences |
 
-## Run and build
+## Editing content
 
-Node 24 and pnpm 10+ are recommended. Install the locked dependencies with `pnpm install --frozen-lockfile`. Run `python3 download-assets.py` to restore locally hosted Unsplash images and pinned Three.js. Then `pnpm run build`. The supplied Sites helpers manage hosted builds and D1 migration application. For a standalone local runtime, apply `drizzle/0000_loving_mandroid.sql` through Wrangler using `dist/server/wrangler.json`, then `pnpm start`. Sites sign-in is platform-owned; standalone hosting requires an authentication integration before accepting accounts or admin access.
+**All text, oils and contact details live in [`src/data.mjs`](src/data.mjs).** Edit it, then rebuild.
 
-## Configuration
+Before launch, replace every `TODO` value in that file:
 
-Set variables in the hosting runtime, not client code. `ADMIN_EMAILS` is an allowlist checked against the platform-verified identity; `ADMIN_USER_IDS` can also be used. Admin configuration is already set for the connected Site owner. Public users cannot self-register as administrators.
+- `site.url`: your domain (used for SEO tags and the sitemap)
+- `site.contact`: email, phone, WhatsApp number, address, hours
+- `site.registrations`: e.g. GSTIN / IEC (optional, shown in the footer)
+- `pillars`: check each claim matches how you actually operate
 
-`COMMERCE_MODE=demo` starts no-charge demo orders. Test keys beginning `rzp_test_` enable Razorpay test integration. Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET`. Configure Razorpay auto-capture and webhook events `payment.captured` and `order.paid` at `/api/commerce/webhook`. The webhook requires a publicly accessible deployment; owner-private review access blocks external Razorpay requests. Credentials are not supplied in this repository.
+Styles are in `src/css/site.css`, behaviour in `src/js/site.js`, and generated illustrations (copper still, bottles, aroma charts, icons) in `src/art.mjs`.
 
-Set `COMMERCE_MODE=live` only after an actual provider test transaction, customer catalogue approval, final seller details and policy review. Live checkout additionally rejects concept products or incomplete seller/support information. Keys must begin `rzp_live_`. Never mark an order paid based only on the browser callback: signatures are verified server-side, then the payment is fetched and checked for captured status, exact amount, currency and provider order ID. Webhooks validate the raw-body HMAC. No raw payment-card data is collected by this application.
+## Commands
 
-## Data and operations
+```bash
+npm install          # once, installs Wrangler
+npm run build        # builds ./dist
+npm run check        # builds and checks for broken internal links
+npm run dev          # local preview on http://localhost:8787
+npm run deploy       # builds and deploys to Cloudflare Workers
+```
 
-Server-side pricing is authoritative. Order snapshots retain line prices, delivery details and seller settings. D1 atomic batches reserve stock and use a nonnegative-stock constraint to prevent overselling; idempotency keys prevent duplicate local orders. Unpaid reservations currently remain allocated until an operator reviews them; automated expiry/release, refunds, cancellation and carrier webhooks are follow-up integrations. A provider network timeout leaves the order in `provider_review` for reconciliation rather than automatically creating another charge.
+## Deploying to Cloudflare Workers
 
-Order fulfilment is manual in Admin: confirmed → preparing → shipped (carrier/AWB/link) → delivered. Automatic carrier status, email/SMS notifications and provider refunds are not connected. Receipts can be printed or saved as PDF; jurisdiction-specific tax invoicing/HSN/GST calculation needs seller/accounting configuration before commercial launch.
+1. `npx wrangler login` (once).
+2. Optionally change `name` in `wrangler.jsonc`.
+3. `npm run deploy`: the site is live at `https://<name>.<your-subdomain>.workers.dev`.
+4. Add your own domain in the Cloudflare dashboard (Workers & Pages → your worker → Settings → Domains & Routes).
 
-Customer sign-in uses Sites' supported ChatGPT authentication; this is not a separate email/password or phone OTP identity service. Guest checkout avoids creating a customer profile. Keep guest tracking codes private. The hosted review Site remains owner-private until explicitly opened for public shoppers.
+Or connect the GitHub repo in **Workers & Pages → Create → Import a repository**, with build command `npm run build` and deploy command `npx wrangler deploy`.
 
-## Verification
+There are no secrets, databases or server code to configure. Security and caching headers are generated into `dist/_headers`.
 
-`npx tsc --noEmit` and the production build pass. `node tests/api.test.mjs` exercises backend pricing, coupon rules, guest isolation, admin protection, CSRF origin enforcement, checkout idempotency, stock transaction rollback, order updates, content drafts, and Razorpay signature/capture/webhook flows using in-memory SQLite and a mocked provider. No real Razorpay transaction has been made. Browser visual and interaction QA still requires a supported browser environment.
+## Images
 
-## Sources
-
-Stock photographs: Unsplash URLs in `asset-sources.json`. Three.js 0.170.0: MIT licensed, original license header retained. Fonts: Cormorant Garamond and Manrope, served by Google Fonts with system fallbacks. Product names, notes, prices and availability begin as editable sample data. The YouTube reference could not be retrieved, so its exact animation has not been replicated.
-
-The GitHub repository stores editable source. Sites uses a separate hosting source remote; GitHub pushes do not automatically redeploy the Site.
+Botanical photographs come from Wikimedia Commons under Creative Commons licences. They are credited on each oil page and on `/credits/`. Keep those credits if you keep the photos. Replace them with your own farm, distillery and product photography whenever you can: put files in `src/images/` as `<name>-lg.webp` / `<name>-sm.webp` and update the `images` entries in `src/data.mjs`.
