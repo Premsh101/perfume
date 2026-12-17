@@ -152,4 +152,78 @@ document.addEventListener("DOMContentLoaded", () => {
       if (visible) { size(); raf = requestAnimationFrame(draw); }
     }).observe(cv);
   });
+  // ── Motion ──────────────────────────────────────────────────────────────
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  // 3D distillery: fetch three.js only when the section is close and WebGL works
+  const d3 = document.querySelector("[data-d3]");
+  if (d3 && !calm && "IntersectionObserver" in window) {
+    const gl = (() => { try { const c = document.createElement("canvas"); return c.getContext("webgl2") || c.getContext("webgl"); } catch { return null; } })();
+    if (gl) {
+      const once = new IntersectionObserver(([en]) => {
+        if (!en.isIntersecting) return;
+        once.disconnect();
+        import(d3.dataset.src).then((m) => {
+          d3.classList.add("is-3d");
+          try { m.mount(d3); } catch (err) { d3.classList.remove("is-3d"); console.warn(err); }
+        }).catch(() => {});
+      }, { rootMargin: "150% 0px" });
+      once.observe(d3);
+    }
+  }
+
+  if (!calm) {
+    // Scroll progress bar
+    const bar = document.createElement("div");
+    bar.className = "progress"; bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+
+    const par = [...document.querySelectorAll("[data-parallax]")].map((el) => ({ el, k: parseFloat(el.dataset.parallax) || 0.1 }));
+    const bands = [...document.querySelectorAll("[data-band]")];
+    const draws = [...document.querySelectorAll("[data-draw]")];
+    const hero = document.querySelector(".hero");
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const vh = window.innerHeight, max = document.documentElement.scrollHeight - vh;
+      bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+      par.forEach(({ el, k }) => {
+        const r = (el.parentElement || el).getBoundingClientRect();
+        if (r.bottom < -200 || r.top > vh + 200) return;
+        el.style.setProperty("--py", `${((r.top + r.height / 2 - vh / 2) * k).toFixed(1)}px`);
+      });
+      bands.forEach((b) => {
+        const r = b.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh) return;
+        b.style.setProperty("--bx", `${((r.top - vh) * 0.35).toFixed(1)}px`);
+      });
+      draws.forEach((d) => {
+        const r = d.getBoundingClientRect();
+        d.style.setProperty("--draw", Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.55))).toFixed(3));
+      });
+      if (hero) hero.style.setProperty("--hs", Math.min(1, window.scrollY / Math.max(1, hero.offsetHeight)).toFixed(3));
+    };
+    const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    update();
+
+    // Pointer tilt in 3D
+    if (fine) document.querySelectorAll("[data-tilt]").forEach((el) => {
+      const max = parseFloat(el.dataset.tilt) || 7;
+      const host = el.closest(".hero__art, .oilcard, .ohero__bottle") || el;
+      host.addEventListener("pointermove", (e) => {
+        const r = host.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.setProperty("--ry", `${(x * max * 2).toFixed(2)}deg`);
+        el.style.setProperty("--rx", `${(-y * max * 1.4).toFixed(2)}deg`);
+        el.classList.add("is-tilting");
+      });
+      host.addEventListener("pointerleave", () => {
+        el.classList.remove("is-tilting");
+        el.style.setProperty("--ry", "0deg"); el.style.setProperty("--rx", "0deg");
+      });
+    });
+  }
 });

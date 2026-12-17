@@ -54,3 +54,9 @@ There are no secrets, databases or server code to configure. Security and cachin
 ## Images
 
 Botanical photographs come from Wikimedia Commons under Creative Commons licences. They are credited on each oil page and on `/credits/`. Keep those credits if you keep the photos. Replace them with your own farm, distillery and product photography whenever you can: put files in `src/images/` as `<name>-lg.webp` / `<name>-sm.webp` and update the `images` entries in `src/data.mjs`.
+
+## Motion and 3D
+
+- `src/js/still3d.js` is the scroll-driven 3D distillery on the home page (three.js). `build.mjs` bundles it with esbuild into its own file, and `site.js` only downloads it when the section is near, WebGL is available and the visitor has not asked for reduced motion. Otherwise the illustrated still is shown.
+- Parallax, pointer tilt, the scroll progress bar and the oil-name band live in `src/js/site.js` and the "Motion" block of `src/css/site.css`.
+- The Kannauj section text is `kannauj` in `src/data.mjs`. Confirm it matches how you operate, and add the street address and PIN under `site.contact`.

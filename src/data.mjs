@@ -7,7 +7,8 @@ export const site = {
   brand: "Shrinika",
   brandSuffix: "Fragrances",
   descriptor: "Essential Oils & Attars",
-  tagline: "100% organic Indian essential oils and attars, distilled over wood fire.",
+  tagline: "100% organic essential oils and attars, made in our own wood-fired distilleries in Kannauj.",
+  location: "Kannauj, Uttar Pradesh",
   url: "https://example.com", // TODO: your production domain (used for SEO tags & sitemap)
 
   contact: {
@@ -16,7 +17,7 @@ export const site = {
     phoneDisplay: "+91 00000 00000",
     phoneE164: "+910000000000",
     whatsappE164: "910000000000", // digits only, with country code — used for wa.me links
-    addressLines: ["Factory address line 1", "City, State PIN", "India"],
+    addressLines: ["Factory address line 1", "Kannauj, Uttar Pradesh PIN", "India"], // TODO: street address and PIN
     hours: "Mon – Sat · 9:30 am – 6:30 pm IST",
     mapUrl: "", // optional Google Maps link to your unit
   },
@@ -289,7 +290,7 @@ export const woodFire = {
 // TODO: confirm each of these reflects how you actually operate.
 export const pillars = [
   { icon: "leaf", title: "100% organic, nothing artificial", body: "Only plants go into our stills. No synthetic fragrance, no colour, no alcohol, no fillers." },
-  { icon: "source", title: "Distilled at source", body: "Our stills sit close to where each botanical grows, so flowers and roots reach the deg fresh — not after days in transit." },
+  { icon: "source", title: "Our own distilleries in Kannauj", body: "We own and run the distilleries our oils come from. They stand in Kannauj, the town India has turned to for attar for centuries." },
   { icon: "copper", title: "Wood-fired, the traditional way", body: "Vertical stills and copper degs heated with firewood, never gas. Each lot is sampled and recorded before dispatch." },
   { icon: "trace", title: "Lot-level traceability", body: "Every drum carries a lot number linked to its source region, distillation date and test record." },
   { icon: "sample", title: "Samples before you commit", body: "Evaluate a lot in your own lab or formulation before a bulk order. What you approve is what you receive." },
@@ -323,3 +324,13 @@ export const faqs = [
   { q: "Do you ship internationally?", a: "We support export orders. Some materials, such as agarwood (oud), are regulated under CITES, so please mention your destination country in your enquiry." },
   { q: "Can you develop a custom blend or private label?", a: "Yes — we can work with you on attar blends, compounds and packaging for your own brand." },
 ];
+
+// TODO: confirm this reflects your operation (number of units, what is distilled in Kannauj).
+export const kannauj = {
+  title: "Based in Kannauj. <em>Our own distilleries.</em>",
+  body: [
+    "Kannauj, on the Ganga in Uttar Pradesh, has distilled attar for centuries and is known as the perfume capital of India. It is our home.",
+    "We are manufacturers, not traders. Every oil we sell is made in distilleries we own and run ourselves, so we can tell you exactly how each lot was produced.",
+  ],
+  facts: [["Home", "Kannauj, Uttar Pradesh"], ["Distilleries", "Owned and run by us"], ["Heat", "Wood fire only"]],
+};

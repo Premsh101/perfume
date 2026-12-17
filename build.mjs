@@ -1,8 +1,9 @@
-// Static site generator — no dependencies. `node build.mjs` → ./dist
+// Static site generator. `node build.mjs` → ./dist
 import { mkdirSync, rmSync, writeFileSync, cpSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
-import { site, oils, pillars, process as steps, industries, faqs, purity, woodFire } from "./src/data.mjs";
+import { build as bundle } from "esbuild";
+import { site, oils, pillars, process as steps, industries, faqs, purity, woodFire, kannauj } from "./src/data.mjs";
 import { stillSVG, bottleSVG, woodStillSVG, sealSVG, radarSVG, seasonStrip, icon, logoMark } from "./src/art.mjs";
 
 const OUT = "dist";
@@ -15,8 +16,7 @@ mkdirSync(OUT, { recursive: true });
 cpSync("src/images", join(OUT, "images"), { recursive: true });
 
 // Fingerprint CSS/JS for long-lived caching.
-function asset(src, dest) {
-  const body = readFileSync(src);
+function asset(src, dest, body = readFileSync(src)) {
   const hash = createHash("sha256").update(body).digest("hex").slice(0, 10);
   const name = dest.replace(/(\.\w+)$/, `.${hash}$1`);
   mkdirSync(dirname(join(OUT, name)), { recursive: true });
@@ -25,6 +25,9 @@ function asset(src, dest) {
 }
 const CSS = asset("src/css/site.css", "assets/site.css");
 const JS = asset("src/js/site.js", "assets/site.js");
+// The 3D distillery (three.js) is bundled on its own and only fetched when the section is near.
+const b3d = await bundle({ entryPoints: ["src/js/still3d.js"], bundle: true, minify: true, format: "esm", target: "es2020", write: false, legalComments: "none" });
+const JS3D = asset(null, "assets/still3d.js", b3d.outputFiles[0].contents);
 cpSync("src/static", OUT, { recursive: true });
 
 // ── helpers ────────────────────────────────────────────────────────────────
@@ -44,10 +47,10 @@ const commons = (file) => `https://commons.wikimedia.org/wiki/File:${encodeURICo
 const pad = (n) => String(n).padStart(2, "0");
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
-function picture(img, { sizes = "100vw", cls = "", eager = false } = {}) {
+function picture(img, { sizes = "100vw", cls = "", eager = false, parallax = "" } = {}) {
   const b = `/images/${img.src}`;
   const srcset = img.single ? `${b}-lg.webp ${img.w}w` : `${b}-sm.webp ${Math.round(img.w / 2)}w, ${b}-lg.webp ${img.w}w`;
-  return `<img class="${cls}" src="${b}-lg.webp" srcset="${srcset}" sizes="${sizes}" width="${img.w}" height="${img.h}" alt="${esc(img.alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+  return `<img class="${cls}"${parallax ? ` data-parallax="${parallax}"` : ""} src="${b}-lg.webp" srcset="${srcset}" sizes="${sizes}" width="${img.w}" height="${img.h}" alt="${esc(img.alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
 const oilUrl = (o) => `/oils/${o.slug}/`;
 const waLink = (text) => `https://wa.me/${site.contact.whatsappE164}?text=${encodeURIComponent(text)}`;
@@ -185,8 +188,8 @@ function ctaBand(text = "Tell us what you are making.", sub = "We will suggest t
 function oilCard(o) {
   const n = oils.indexOf(o) + 1;
   return `<article class="oilcard" style="--accent:${o.accent}" data-reveal>
-  <a class="oilcard__link" href="${oilUrl(o)}">
-    <div class="oilcard__media">${picture(o.images.hero, { sizes: "(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw", cls: "oilcard__img" })}<span class="oilcard__n">${pad(n)}</span></div>
+  <a class="oilcard__link" data-tilt="5" href="${oilUrl(o)}">
+    <div class="oilcard__media">${picture(o.images.hero, { sizes: "(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw", cls: "oilcard__img", parallax: "0.07" })}<span class="oilcard__n">${pad(n)}</span></div>
     <div class="oilcard__body">
       <div class="oilcard__hd"><h3 class="oilcard__name">${o.name}</h3><p class="oilcard__bot">${esc(o.botanical.split(" (")[0])}</p></div>
       <p class="oilcard__teaser">${esc(o.teaser)}</p>
@@ -216,12 +219,55 @@ function woodSection(id = "ws") {
 </section>`;
 }
 
+const d3steps = [
+  { t: woodFire.title, b: woodFire.body[0] },
+  { t: "Fresh material goes into the deg", b: "Flowers, roots or wood chips are charged into the still by hand, with clean water." },
+  { t: "Wood fire heats it slowly", b: "The furnace is fed log by log. A soft, even heat lifts the oil without scorching the charge." },
+  { t: "Vapour cools in the condenser", b: "Steam carries the aroma over the swan neck and down a coil that sits in cold water." },
+  { t: "Pure oil collects, drop by drop", b: "The oil separates from the water in the receiver. Nothing is added to it afterwards." },
+];
+function distillery3D(id = "ws") {
+  return `<section class="d3" id="wood-fired" data-d3 data-src="${JS3D}" data-step="0">
+  <div class="d3__pin">
+    <canvas class="d3__canvas" data-still3d aria-hidden="true"></canvas>
+    <div class="wrap d3__in">
+      <div class="d3__txt">
+        ${kicker("Our stills, in 3D", "kicker--gold")}
+        <ol class="d3__steps">${d3steps.map((s, i) => `<li class="d3__step"><span class="d3__n">${i ? pad(i) : "Scroll"}</span>${i ? `<h3 class="d3__t">${s.t}</h3>` : `<h2 class="d3__t d3__t--lg">${s.t}</h2>`}<p>${s.b}</p></li>`).join("")}</ol>
+        <div class="d3__dots" aria-hidden="true">${d3steps.map(() => "<i></i>").join("")}</div>
+      </div>
+      <figure class="d3__fallback">${woodStillSVG({ id })}</figure>
+    </div>
+    <p class="d3__hint" aria-hidden="true"><span></span>Keep scrolling</p>
+  </div>
+</section>`;
+}
+
+function band() {
+  const row = oils.map((o) => `<span>${o.name}</span><i></i>`).join("");
+  return `<div class="band" data-band aria-hidden="true"><div class="band__row">${row}${row}${row}</div><div class="band__row band__row--b">${row}${row}${row}</div></div>`;
+}
+
+function kannaujSection() {
+  return `<section class="sec sec--paper2 knj">
+  <div class="wrap knj__in">
+    <div class="knj__word" data-parallax="-0.12" aria-hidden="true">Kannauj</div>
+    <div class="knj__txt">
+      ${kicker("Where we are")}
+      <h2 class="h2" data-reveal>${kannauj.title}</h2>
+      ${kannauj.body.map((p) => `<p data-reveal>${p}</p>`).join("")}
+    </div>
+    <dl class="knj__facts">${kannauj.facts.map(([k, v]) => `<div data-reveal><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+  </div>
+</section>`;
+}
+
 function pillarList() {
   return `<ol class="plist">${pillars.map((p, i) => `<li class="plist__item" data-reveal><span class="plist__n">${ROMAN[i]}</span><div><h3>${p.title}</h3><p>${p.body}</p></div></li>`).join("")}</ol>`;
 }
 
 function processRail() {
-  return `<ol class="rail">${steps.map((s) => `<li class="rail__step" data-reveal><span class="rail__n">${s.step}</span><h3>${s.title}</h3><p>${s.body}</p></li>`).join("")}</ol>`;
+  return `<ol class="rail" data-draw>${steps.map((s) => `<li class="rail__step" data-reveal><span class="rail__n">${s.step}</span><h3>${s.title}</h3><p>${s.body}</p></li>`).join("")}</ol>`;
 }
 
 function faqList(list = faqs) {
@@ -243,22 +289,22 @@ const heroOil = oils.find((o) => o.slug === "ruh-gulab") || oils[0];
 pages.push({
   path: "/",
   title: "Home",
-  description: `${brandFull} makes 100% organic Indian essential oils and attars: nagarmotha, mehendi, kewra, oud, gulab and ruh gulab, distilled over wood fire with nothing artificial added.`,
+  description: `${brandFull} is a Kannauj-based manufacturer with its own distilleries, making 100% organic essential oils and attars: nagarmotha, mehendi, kewra, oud, gulab and ruh gulab, distilled over wood fire with nothing artificial added.`,
   body: `
 <section class="hero">
-  <img class="hero__mark" src="/images/logo-lg.webp" width="394" height="640" alt="" aria-hidden="true">
+  <img class="hero__mark" data-parallax="-0.18" src="/images/logo-lg.webp" width="394" height="640" alt="" aria-hidden="true">
   <div class="wrap hero__in">
     <div class="hero__txt">
-      ${kicker("Manufacturers of essential oils &amp; attars", "kicker--gold")}
-      <h1 class="display display--xl" data-reveal>Pure Indian attars, <em>distilled over wood fire.</em></h1>
-      <p class="lead" data-reveal>We make essential oils and attars the way they have always been made in India. Only plants go into the still. No artificial fragrance, no colour, no shortcuts.</p>
+      ${kicker("Kannauj &middot; Manufacturers with our own distilleries", "kicker--gold")}
+      <h1 class="display display--xl" data-reveal>Pure attars from Kannauj, <em>distilled over wood fire.</em></h1>
+      <p class="lead" data-reveal>We make essential oils and attars in our own distilleries in Kannauj, the way they have always been made here. Only plants go into the still. No artificial fragrance, no colour, no shortcuts.</p>
       <div class="hero__btns" data-reveal>
         ${btn("/oils/", "See our oils", "btn btn--gold")}
         <a class="btn btn--line" href="/contact/"><span>Request a sample</span></a>
       </div>
     </div>
     <div class="hero__art" data-reveal>
-      <div class="trio">
+      <div class="trio" data-tilt>
         <div class="trio__side trio__side--l">${bottleSVG({ colour: oils[3].colour, id: "ha", label: oils[3].name })}</div>
         ${flacon(heroOil, "hb")}
         <div class="trio__side trio__side--r">${bottleSVG({ colour: oils[2].colour, id: "hc", label: oils[2].name })}</div>
@@ -268,6 +314,7 @@ pages.push({
   </div>
 </section>
 ${purityStrip()}
+${kannaujSection()}
 
 <section class="sec">
   <div class="wrap">
@@ -279,7 +326,8 @@ ${purityStrip()}
   </div>
 </section>
 
-${woodSection("hws")}
+${band()}
+${distillery3D("hws")}
 
 <section class="sec sec--paper2">
   <div class="wrap">
@@ -292,7 +340,7 @@ ${woodSection("hws")}
   <div class="wrap">
     <header class="sec__hd sec__hd--split">
       <div>${kicker("Where we source")}<h2 class="h2" data-reveal>Every oil starts <em>in a place.</em></h2></div>
-      <p class="sec__lead" data-reveal>We buy each plant from the region best known for it and distil as close to the harvest as we can.</p>
+      <p class="sec__lead" data-reveal>We buy each plant from the region best known for it and distil it in our own distilleries in Kannauj.</p>
     </header>
     <ol class="ledger">
       ${oils.map((o, i) => `<li data-reveal><a class="ledger__row" href="/sourcing/#${o.slug}" style="--accent:${o.accent}">
@@ -323,7 +371,7 @@ pages.push({
   path: "/oils/",
   title: "Our Oils",
   description: "Nagarmotha, mehendi, kewra, oud, gulab and ruh gulab. 100% organic Indian essential oils and attars, wood-fire distilled.",
-  body: `${pageHero({ eyebrow: "Our oils", title: "The <em>collection</em>", lead: "Six traditional Indian aromatics. Each is distilled close to where it grows and supplied as pure oil, attar or compound." })}
+  body: `${pageHero({ eyebrow: "Our oils", title: "The <em>collection</em>", lead: "Six traditional Indian aromatics. Each is made in our own distilleries in Kannauj and supplied as pure oil, attar or compound." })}
 <section class="sec sec--tight">
   <div class="wrap"><div class="oilgrid">${oils.map(oilCard).join("")}</div></div>
 </section>
@@ -381,7 +429,7 @@ oils.forEach((o, idx) => {
         <a class="btn btn--line" href="#profile"><span>Aroma profile</span></a>
       </div>
     </div>
-    <div class="ohero__bottle" data-reveal>${flacon(o, "hb")}</div>
+    <div class="ohero__bottle" data-reveal><div data-tilt="9">${flacon(o, "hb")}</div></div>
   </div>
 </section>
 
@@ -467,12 +515,12 @@ pages.push({
   path: "/sourcing/",
   title: "Where We Source",
   description: "Where our nagarmotha, mehendi, kewra, oud and roses come from: the Indian regions, seasons and growers behind each oil.",
-  body: `${pageHero({ eyebrow: "Where we source", title: "Every oil begins <em>in a landscape.</em>", lead: "We buy each plant from the region best known for it, work with the same growers season after season, and distil as close to the harvest as we can." })}
+  body: `${pageHero({ eyebrow: "Where we source", title: "Every oil begins <em>in a landscape.</em>", lead: "We buy each plant from the region best known for it, work with the same growers season after season, and distil it in our own distilleries in Kannauj." })}
 ${purityStrip("purity--paper")}
 ${oils.map((o, i) => `
 <section class="sec origin ${i % 2 ? "origin--flip sec--paper2" : ""}" id="${o.slug}" style="--accent:${o.accent};--oil:${o.colour}">
   <div class="wrap origin__in">
-    <figure class="origin__media" data-reveal>${picture(o.images.hero, { sizes: "(min-width: 960px) 50vw, 100vw", cls: "origin__img" })}<figcaption>${pad(i + 1)} / ${o.name}</figcaption></figure>
+    <figure class="origin__media" data-reveal="wipe">${picture(o.images.hero, { sizes: "(min-width: 960px) 50vw, 100vw", cls: "origin__img", parallax: "0.09" })}<figcaption>${pad(i + 1)} / ${o.name}</figcaption></figure>
     <div class="origin__txt">
       ${kicker(o.name)}
       <h2 class="h2" data-reveal>${esc(o.origin)}</h2>
@@ -516,7 +564,7 @@ pages.push({
   path: "/why-us/",
   title: "Why Us",
   description: "Why perfumers, attar makers and incense manufacturers buy from us: 100% organic oils, wood-fired distillation, lot traceability and samples before you buy.",
-  body: `${pageHero({ eyebrow: "Why us", title: "Made by the people <em>who make the oil.</em>", lead: "When you buy from us you buy from the still, with no chain of traders in between. You get fresher oil, straight answers, and bulk supply that matches the sample you approved." })}
+  body: `${pageHero({ eyebrow: "Why us", title: "Made by the people <em>who make the oil.</em>", lead: "When you buy from us you buy from our own distilleries in Kannauj, with no chain of traders in between. You get fresher oil, straight answers, and bulk supply that matches the sample you approved." })}
 ${purityStrip("purity--paper")}
 <section class="sec">
   <div class="wrap why__in">
@@ -524,6 +572,7 @@ ${purityStrip("purity--paper")}
     ${pillarList()}
   </div>
 </section>
+${kannaujSection()}
 ${woodSection("wws")}
 <section class="sec sec--paper2">
   <div class="wrap">
