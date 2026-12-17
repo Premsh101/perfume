@@ -35,7 +35,6 @@ document.addEventListener("DOMContentLoaded", () => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;
         en.target.classList.add("is-in");
-        en.target.querySelectorAll(".radar").forEach((r) => r.classList.add("is-in"));
         io.unobserve(en.target);
       });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
@@ -106,4 +105,51 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+
+  // Scent: thin vapour ribbons and drifting motes rising from each open flacon.
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce) document.querySelectorAll("[data-vapour]").forEach((cv) => {
+    const ctx = cv.getContext("2d");
+    const tint = cv.dataset.colour || "#ead9a6";
+    const rgb = tint.replace("#", "").match(/../g).map((h) => parseInt(h, 16));
+    const warm = (a) => `rgba(${Math.round((rgb[0] + 234 * 2) / 3)},${Math.round((rgb[1] + 217 * 2) / 3)},${Math.round((rgb[2] + 166 * 2) / 3)},${a})`;
+    let w = 0, h = 0, raf = 0, visible = false;
+    const size = () => {
+      const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+      w = r.width; h = r.height; cv.width = w * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    };
+    const ribbons = Array.from({ length: 5 }, (_, i) => ({ p1: Math.random() * 6.28, p2: Math.random() * 6.28, s1: 0.22 + Math.random() * 0.2, s2: 0.12 + Math.random() * 0.14, k1: 1.6 + Math.random(), k2: 3 + Math.random() * 1.5, amp: 0.1 + i * 0.035, a: 0.34 - i * 0.045 }));
+    const motes = Array.from({ length: 16 }, () => ({ x: Math.random(), y: Math.random(), v: 0.012 + Math.random() * 0.02, r: 0.6 + Math.random() * 1.3, ph: Math.random() * 6.28 }));
+    const draw = (ms) => {
+      const t = ms / 1000;
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "lighter";
+      for (const rb of ribbons) {
+        const g = ctx.createLinearGradient(0, h, 0, 0);
+        g.addColorStop(0, warm(0)); g.addColorStop(0.12, warm(rb.a)); g.addColorStop(0.6, warm(rb.a * 0.5)); g.addColorStop(1, warm(0));
+        ctx.strokeStyle = g; ctx.lineWidth = 1.3; ctx.beginPath();
+        for (let i = 0; i <= 60; i++) {
+          const u = i / 60, y = h - u * h;
+          const spread = Math.pow(u, 1.35) * w * rb.amp;
+          const x = w / 2 + spread * (Math.sin(u * rb.k1 * 3.1 - t * rb.s1 * 2 + rb.p1) * 1.5 + Math.sin(u * rb.k2 * 3.1 - t * rb.s2 * 3 + rb.p2) * 0.8);
+          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+      }
+      for (const m of motes) {
+        const yy = (m.y - t * m.v) % 1, u = (yy + 1) % 1;
+        const x = w / 2 + Math.sin(t * 0.4 + m.ph + u * 5) * w * 0.22 * (1 - u * 0.2);
+        const a = Math.sin(u * Math.PI) * (0.35 + 0.3 * Math.sin(t * 1.7 + m.ph));
+        ctx.fillStyle = warm(Math.max(a, 0)); ctx.beginPath(); ctx.arc(x, u * h, m.r, 0, 6.28); ctx.fill();
+      }
+      if (visible) raf = requestAnimationFrame(draw);
+    };
+    size();
+    window.addEventListener("resize", size);
+    new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      cancelAnimationFrame(raf);
+      if (visible) { size(); raf = requestAnimationFrame(draw); }
+    }).observe(cv);
+  });
 });

@@ -5,9 +5,9 @@
 
 export const site = {
   brand: "Shrinika",
-  brandSuffix: "Naturals",
+  brandSuffix: "Fragrances",
   descriptor: "Essential Oils & Attars",
-  tagline: "Traditional Indian essential oils, distilled at source.",
+  tagline: "100% organic Indian essential oils and attars, distilled over wood fire.",
   url: "https://example.com", // TODO: your production domain (used for SEO tags & sitemap)
 
   contact: {
@@ -188,22 +188,118 @@ export const oils = [
       { file: "Agarwood.jpg", author: "Hafizmuar at English Wikipedia", license: "CC BY-SA 3.0", note: "Agarwood chips" },
     ],
   },
+  {
+    slug: "gulab",
+    name: "Gulab",
+    altNames: "Gulab attar · Rose attar · Attar of roses",
+    botanical: "Rosa damascena",
+    family: "Rosaceae",
+    teaser: "Soft, rich and honeyed. Fresh Damask roses distilled into sandalwood, the classic Indian attar.",
+    headline: "A rose garden at dawn, kept in sandalwood.",
+    intro:
+      "Gulab attar is the scent most people picture when they think of Indian perfume. Fresh Damask roses are hydro-distilled in copper degs and their vapour is gathered into sandalwood oil, batch after batch, until the wood has taken on the full, warm sweetness of the flower.",
+    story: [
+      "Our roses come from the rose-growing villages of Uttar Pradesh, around Kannauj and Hasayan. Pickers start before sunrise, because the flowers hold the most oil in the cool of the morning, and the blossoms reach the still within hours.",
+      "The deg is sealed with clay and heated over a slow wood fire. Each day a fresh charge of roses is distilled into the same receiver, so the attar deepens with every round. Nothing is added except flowers, water and the base oil.",
+    ],
+    colour: "#b5683c",
+    colourName: "Golden amber to reddish brown",
+    accent: "#b4536a",
+    partUsed: "Fresh flowers",
+    method: "Hydro-distillation (deg-bhapka) into sandalwood oil",
+    origin: "Rose fields of Kannauj & Hasayan, Uttar Pradesh",
+    aroma: ["Rosy", "Honeyed", "Warm", "Woody", "Soft"],
+    profile: { Woody: 5, Earthy: 2, Smoky: 0, Spicy: 2, Sweet: 8, Green: 3 },
+    notes: { top: "Fresh petals, a little lemon", heart: "Deep rose, honey", base: "Creamy sandalwood" },
+    season: [2, 3],
+    seasonLabel: "Spring rose harvest (approx. Mar – Apr)",
+    forms: [
+      { name: "Gulab Attar", note: "Traditional deg-bhapka, sandalwood base" },
+      { name: "Gulab Jal", note: "Rose water, the aromatic distillate" },
+      { name: "Rose compound", note: "Blended grade for incense & personal care" },
+    ],
+    uses: ["Attars & traditional perfumery", "Skin & hair care", "Incense & dhoop", "Festive & ceremonial products", "Aromatherapy blends"],
+    images: {
+      hero: { src: "gulab-rose", alt: "Pink Damask rose in full bloom among green leaves, with a bee at its centre", w: 1280, h: 853 },
+      detail: { src: "rose-sorting", alt: "Hands sorting fresh pink rose petals", w: 1280, h: 838 },
+    },
+    credits: [
+      { file: 'مراسم گلابگیری در قمصر کاشان Golabgiri ("making Rosewater") - Ghamsar- Kashan- Iran 19.jpg', author: "Mostafameraji", license: "CC BY-SA 4.0", note: "Damask rose in bloom" },
+      { file: "Rosepetals.jpg", author: "Mehta.ankit", license: "Public domain", note: "Sorting rose petals" },
+    ],
+  },
+  {
+    slug: "ruh-gulab",
+    name: "Ruh Gulab",
+    altNames: "Rooh gulab · Rose otto · Pure rose oil",
+    botanical: "Rosa damascena",
+    family: "Rosaceae",
+    teaser: "The soul of the rose. Pure rose oil with no base, among the most precious oils in the world.",
+    headline: "Ruh means soul. This is the rose and nothing else.",
+    intro:
+      "Ruh gulab is pure rose essential oil, distilled from fresh Damask roses with no sandalwood or any other base. It takes several tonnes of hand-picked blossoms to yield a single kilogram, which is why it is one of the costliest materials a perfumer can buy. The scent is deep, sweet and true to the living flower.",
+    story: [
+      "We distil ruh gulab only during the few weeks of the spring harvest, from the same Uttar Pradesh rose fields as our attar. Flowers are picked at dawn and charged into the still the same morning.",
+      "The roses are distilled with water over a steady wood fire. The first distillate is distilled again, and the thin layer of oil that rises to the surface is skimmed off by hand. Pure ruh gulab turns cloudy and sets soft in cold weather, then clears again when warmed. That is a sign of real rose oil.",
+    ],
+    colour: "#c9b24e",
+    colourName: "Pale yellow to light greenish yellow",
+    accent: "#a8425c",
+    partUsed: "Fresh flowers",
+    method: "Hydro-distillation with cohobation (double distilled)",
+    origin: "Rose fields of Kannauj & Hasayan, Uttar Pradesh",
+    aroma: ["Deep rose", "Sweet", "Honeyed", "Spicy", "Green"],
+    profile: { Woody: 1, Earthy: 1, Smoky: 0, Spicy: 4, Sweet: 9, Green: 4 },
+    notes: { top: "Bright, lemony rose", heart: "Full, sweet rose, honey", base: "Warm spice, soft wax" },
+    season: [2, 3],
+    seasonLabel: "Distilled only in the spring harvest (approx. Mar – Apr)",
+    forms: [
+      { name: "Ruh Gulab", note: "Pure rose oil, no base, small quantities" },
+      { name: "Ruh Gulab dilution", note: "Pre-diluted for perfumers, strength on request" },
+      { name: "Gulab Jal", note: "Rose water from the same distillation" },
+    ],
+    uses: ["Fine & niche perfumery", "Luxury skin care", "Natural perfume houses", "Aromatherapy", "Flavour houses (on request)"],
+    images: {
+      hero: { src: "ruh-gulab-petals", alt: "Fresh rose petals filling a copper still as water is poured in", w: 1280, h: 853 },
+    },
+    credits: [
+      { file: "Golab being make in Meymand - Fars 08.jpg", author: "Hossein Khosravi / Tasnim News", license: "CC BY 4.0", note: "Rose petals in a copper still" },
+    ],
+  },
 ];
+
+// The purity promise. TODO: confirm each line is true for every product you sell.
+// Note: in many markets the word "organic" on a label needs certification (e.g. NPOP in India).
+export const purity = [
+  { title: "100% organic", body: "Made only from plants: flowers, roots, leaves and wood. Nothing else goes into the still." },
+  { title: "No artificial fragrance", body: "No synthetic aroma chemicals and no fragrance boosters. The scent is the plant's own." },
+  { title: "No colour, no alcohol", body: "No dyes, no alcohol and no fillers. The colour you see is the colour of the oil." },
+  { title: "Wood fire, not gas", body: "Our vertical stills and copper degs are heated with firewood for slow, gentle, even heat." },
+];
+
+export const woodFire = {
+  title: "Fired with wood. Never gas.",
+  body: [
+    "Our distillation units are vertical stills set on brick furnaces, and every one of them burns firewood. A wood fire rises slowly and holds a soft, even heat, so flowers and roots give up their oil without scorching.",
+    "It asks more of the distiller. Someone has to tend the fire through the whole run, feeding it log by log. We think you can smell the difference.",
+  ],
+  points: ["Vertical stills on brick furnaces", "Firewood only, no gas burners", "Slow runs watched by hand", "Water-cooled condensers, oil separated by hand"],
+};
 
 // TODO: confirm each of these reflects how you actually operate.
 export const pillars = [
+  { icon: "leaf", title: "100% organic, nothing artificial", body: "Only plants go into our stills. No synthetic fragrance, no colour, no alcohol, no fillers." },
   { icon: "source", title: "Distilled at source", body: "Our stills sit close to where each botanical grows, so flowers and roots reach the deg fresh — not after days in transit." },
-  { icon: "copper", title: "Traditional craft, modern checks", body: "Copper deg-bhapka distillation for attars and steam distillation for oils, with each lot sampled and documented before dispatch." },
+  { icon: "copper", title: "Wood-fired, the traditional way", body: "Vertical stills and copper degs heated with firewood, never gas. Each lot is sampled and recorded before dispatch." },
   { icon: "trace", title: "Lot-level traceability", body: "Every drum carries a lot number linked to its source region, distillation date and test record." },
   { icon: "sample", title: "Samples before you commit", body: "Evaluate a lot in your own lab or formulation before a bulk order. What you approve is what you receive." },
   { icon: "scale", title: "From kilos to drums", body: "Flexible quantities for perfumers, incense makers and brands — with steady supply planned around each harvest season." },
-  { icon: "globe", title: "Export-ready", body: "Export packing, documentation support and clear communication, from first enquiry to delivery." },
 ];
 
 export const process = [
   { step: "01", title: "Harvest", body: "Botanicals gathered at peak season from trusted growers and collectors." },
   { step: "02", title: "Prepare", body: "Sorting, cleaning, shade-drying or soaking — each material on its own terms." },
-  { step: "03", title: "Distil", body: "Copper deg-bhapka or steam distillation, slow and unhurried." },
+  { step: "03", title: "Distil", body: "Wood-fired vertical stills and copper degs. Slow heat, no gas." },
   { step: "04", title: "Rest & filter", body: "Oils are separated, matured, decanted and filtered." },
   { step: "05", title: "Test & record", body: "Lot sampled and documented; reference sample retained." },
   { step: "06", title: "Pack & ship", body: "Sealed in suitable containers with labels, lot numbers and paperwork." },
@@ -219,6 +315,8 @@ export const industries = [
 ];
 
 export const faqs = [
+  { q: "Are your oils really 100% natural?", a: "Yes. Our oils and attars are made only from plant material, water and, for attars, a natural base oil. We add no artificial fragrance, colour, alcohol or fillers." },
+  { q: "Why do you distil on wood fire instead of gas?", a: "A wood fire gives slow, gentle, even heat, which is how these oils have always been made. It takes longer and needs constant attention, but the oil keeps more of the plant's true scent." },
   { q: "Do you send samples?", a: "Yes. Tell us which oils and grades you're evaluating and your intended application, and we'll arrange samples so you can test before ordering in bulk." },
   { q: "What is your minimum order quantity?", a: "It depends on the oil and grade — rare materials like oud are sold in smaller quantities than kewra or nagarmotha. Share your requirement and we'll confirm availability and MOQ." },
   { q: "Which documents come with an order?", a: "Each lot is supplied with its lot number and the product documentation agreed with you at the time of order. Let us know any specific documents your market or customer requires." },

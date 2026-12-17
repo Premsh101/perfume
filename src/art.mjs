@@ -63,32 +63,146 @@ export function stillSVG({ id = "still", title = "Illustration of a traditional 
 </svg>`;
 }
 
-/** Glass bottle tinted with the oil's colour. */
-export function bottleSVG({ colour = "#c9a227", id = "b", label = "", size = "md" } = {}) {
-  return `<svg class="bottle bottle--${size}" viewBox="0 0 120 220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+// colour helpers (build-time)
+const hex = (c) => c.replace("#", "").match(/../g).map((x) => parseInt(x, 16));
+const mix = (c, t, k) => "#" + hex(c).map((v, i) => Math.round(v + (t[i] - v) * k).toString(16).padStart(2, "0")).join("");
+const darken = (c, k) => mix(c, [0, 0, 0], k);
+const lighten = (c, k) => mix(c, [255, 255, 255], k);
+
+/**
+ * Heavy-glass flacon: thick base, inner oil cavity with meniscus, brushed-gold cap,
+ * foil-bordered label carrying the monogram.
+ */
+export function bottleSVG({ colour = "#c9a227", id = "b", label = "", sub = "100% Organic", size = "md" } = {}) {
+  const edge = darken(colour, 0.45), mid = colour, glow = lighten(colour, 0.28);
+  const fs = label.length > 9 ? 11.6 : label.length > 6 ? 14.5 : 19;
+  return `<svg class="bottle bottle--${size}" viewBox="0 0 240 430" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="${id}-glass" x1="0" x2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset=".25" stop-color="#ffffff" stop-opacity=".08"/><stop offset=".8" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity=".25"/>
-    </linearGradient>
-    <linearGradient id="${id}-oil" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="${colour}" stop-opacity=".75"/><stop offset="1" stop-color="${colour}"/>
-    </linearGradient>
     <linearGradient id="${id}-cap" x1="0" x2="1">
-      <stop offset="0" stop-color="#7a5a22"/><stop offset=".5" stop-color="#e6c477"/><stop offset="1" stop-color="#7a5a22"/>
+      <stop offset="0" stop-color="#5d4415"/><stop offset=".12" stop-color="#b08a3a"/><stop offset=".3" stop-color="#f3dc9c"/><stop offset=".42" stop-color="#caa552"/><stop offset=".7" stop-color="#8f6c25"/><stop offset=".88" stop-color="#d9b866"/><stop offset="1" stop-color="#5d4415"/>
     </linearGradient>
-    <clipPath id="${id}-clip"><path d="M30 78 q-12 8 -12 26 v86 q0 18 18 18 h48 q18 0 18 -18 v-86 q0 -18 -12 -26 v-8 h-60z"/></clipPath>
+    <linearGradient id="${id}-capv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+    <linearGradient id="${id}-glass" x1="0" x2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".07" stop-color="#fff" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset=".93" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".34"/>
+    </linearGradient>
+    <linearGradient id="${id}-oil" x1="0" x2="1">
+      <stop offset="0" stop-color="${edge}"/><stop offset=".22" stop-color="${mid}"/><stop offset=".55" stop-color="${glow}"/><stop offset=".8" stop-color="${mid}"/><stop offset="1" stop-color="${edge}"/>
+    </linearGradient>
+    <linearGradient id="${id}-oilv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+    <linearGradient id="${id}-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".25" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient>
+    <radialGradient id="${id}-caustic" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${glow}" stop-opacity=".55"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
+    <clipPath id="${id}-cav"><rect x="50" y="176" width="140" height="196" rx="9"/></clipPath>
   </defs>
-  <ellipse cx="60" cy="212" rx="44" ry="5" fill="#000" opacity=".25"/>
-  <rect x="42" y="18" width="36" height="40" rx="5" fill="url(#${id}-cap)"/>
-  <path d="M46 26h28M46 34h28M46 42h28M46 50h28" stroke="#5c4216" stroke-opacity=".35"/>
-  <rect x="38" y="56" width="44" height="16" rx="3" fill="url(#${id}-cap)"/>
-  <g clip-path="url(#${id}-clip)">
-    <rect x="0" y="0" width="120" height="220" fill="#ffffff" opacity=".07"/>
-    <path class="oil" d="M0 112 q30 -6 60 0 t60 0 v120 h-120z" fill="url(#${id}-oil)"/>
+  <!-- light through the oil, and contact shadow -->
+  <ellipse cx="120" cy="410" rx="110" ry="16" fill="url(#${id}-caustic)"/>
+  <ellipse cx="120" cy="405" rx="86" ry="6" fill="#000" opacity=".4"/>
+  <!-- cap -->
+  <rect x="86" y="20" width="68" height="96" rx="5" fill="url(#${id}-cap)"/>
+  <rect x="86" y="20" width="68" height="96" rx="5" fill="url(#${id}-capv)"/>
+  <ellipse cx="120" cy="22.5" rx="32" ry="3.2" fill="#f7e6b4" opacity=".55"/>
+  <path d="M86 96h68M86 101h68" stroke="#4a350f" stroke-opacity=".5" stroke-width="1"/>
+  <path d="M86 97.2h68M86 102.2h68" stroke="#fff3cf" stroke-opacity=".45" stroke-width=".7"/>
+  <!-- collar & neck -->
+  <rect x="96" y="116" width="48" height="12" rx="2" fill="url(#${id}-cap)"/>
+  <rect x="100" y="128" width="40" height="26" fill="url(#${id}-glass)" stroke="#fff" stroke-opacity=".35"/>
+  <!-- body: outer glass -->
+  <path d="M100 152 H140 Q146 152 150 156 L196 158 Q208 159 208 172 V386 Q208 400 194 400 H46 Q32 400 32 386 V172 Q32 159 44 158 L90 156 Q94 152 100 152Z" fill="#0b1a14" fill-opacity=".22"/>
+  <!-- oil in inner cavity -->
+  <g clip-path="url(#${id}-cav)">
+    <rect x="50" y="176" width="140" height="196" fill="#fff" opacity=".05"/>
+    <g class="oil"><path d="M30 204 q45 -7 90 0 t90 0 V380 H30Z" fill="url(#${id}-oil)"/><path d="M30 204 q45 -7 90 0 t90 0 V380 H30Z" fill="url(#${id}-oilv)"/>
+    <path d="M30 204 q45 -7 90 0 t90 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/></g>
   </g>
-  <path d="M30 78 q-12 8 -12 26 v86 q0 18 18 18 h48 q18 0 18 -18 v-86 q0 -18 -12 -26 v-8 h-60z" fill="url(#${id}-glass)" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.5"/>
-  <path d="M28 104 v80" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>
-  ${label ? `<rect x="34" y="134" width="52" height="40" rx="3" fill="#f6f1e4" opacity=".95"/><text x="60" y="152" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="${label.length > 7 ? 8.6 : 11}" fill="#173a2a">${esc(label)}</text><path d="M44 160h32" stroke="#b08d3c" stroke-width="1"/><text x="60" y="169" text-anchor="middle" font-family="Manrope, sans-serif" font-size="5.5" letter-spacing=".8" fill="#3d5a4a">PURE · INDIA</text>` : ""}
+  <!-- thick glass base -->
+  <rect x="36" y="374" width="168" height="23" rx="8" fill="url(#${id}-base)"/>
+  <path d="M46 376.5h148" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+  <!-- outer glass sheen -->
+  <path d="M100 152 H140 Q146 152 150 156 L196 158 Q208 159 208 172 V386 Q208 400 194 400 H46 Q32 400 32 386 V172 Q32 159 44 158 L90 156 Q94 152 100 152Z" fill="url(#${id}-glass)" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>
+  <rect x="50" y="176" width="140" height="196" rx="9" fill="none" stroke="#fff" stroke-opacity=".18"/>
+  <path d="M41 176 V380" stroke="#fff" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M58 186 V362" stroke="#fff" stroke-opacity=".16" stroke-width="7" stroke-linecap="round"/>
+  <path d="M199 180 V376" stroke="#fff" stroke-opacity=".3" stroke-width="1.4" stroke-linecap="round"/>
+  ${label ? `<!-- label -->
+  <rect x="68" y="236" width="104" height="112" fill="#f6f0e1"/>
+  <rect x="72" y="240" width="96" height="104" fill="none" stroke="#b8923f" stroke-width=".9"/>
+  <rect x="74.5" y="242.5" width="91" height="99" fill="none" stroke="#b8923f" stroke-width=".4"/>
+  <image href="/images/logo-sm.webp" x="107" y="248" width="26" height="42"/>
+  <text x="120" y="${fs > 16 ? 312 : 310}" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-weight="600" font-size="${fs}" letter-spacing=".06em" fill="#12301f">${esc(label.toUpperCase())}</text>
+  <path d="M100 320h40" stroke="#b8923f" stroke-width=".7"/>
+  <text x="120" y="332" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="600" font-size="5.6" letter-spacing=".22em" fill="#4d6456">${esc(sub.toUpperCase())}</text>
+  <rect x="68" y="236" width="104" height="112" fill="url(#${id}-glass)" opacity=".5"/>` : ""}
+</svg>`;
+}
+
+/** Vertical wood-fired distillation unit: furnace + logs, vertical still, swan neck, condenser, separator. */
+export function woodStillSVG({ id = "ws", labels = true } = {}) {
+  const logEnd = (x, y, r = 11) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#b98a55" stroke="#5a3a1c" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r * 0.55}" fill="none" stroke="#7a5229" stroke-width="1"/><circle cx="${x}" cy="${y}" r="${r * 0.2}" fill="#7a5229"/>`;
+  const lab = (x, y, x2, y2, t, anchor = "start") => `<g class="wstill__lab"><path d="M${x} ${y} L${x2} ${y2}" /><circle cx="${x}" cy="${y}" r="2.4"/><text x="${x2 + (anchor === "start" ? 6 : -6)}" y="${y2 + 4}" text-anchor="${anchor}">${t}</text></g>`;
+  return `<svg class="wstill" viewBox="-90 -6 830 526" role="img" aria-labelledby="${id}-t ${id}-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="${id}-t">Wood-fired vertical distillation unit</title>
+  <desc id="${id}-d">A vertical copper still sits on a brick furnace fed with firewood. Vapour passes through a swan-neck pipe to a water-cooled condenser and collects in a separator.</desc>
+  <defs>
+    <linearGradient id="${id}-cu" x1="0" x2="1"><stop offset="0" stop-color="#5e2c14"/><stop offset=".18" stop-color="#a85a2e"/><stop offset=".42" stop-color="#eeb07a"/><stop offset=".55" stop-color="#cf8850"/><stop offset=".85" stop-color="#8a4421"/><stop offset="1" stop-color="#522510"/></linearGradient>
+    <linearGradient id="${id}-pipe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eeb07a"/><stop offset="1" stop-color="#7a3b1c"/></linearGradient>
+    <linearGradient id="${id}-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4630"/><stop offset="1" stop-color="#4f2416"/></linearGradient>
+    <linearGradient id="${id}-tank" x1="0" x2="1"><stop offset="0" stop-color="#30483f"/><stop offset=".4" stop-color="#6f948a"/><stop offset="1" stop-color="#2a3f37"/></linearGradient>
+    <radialGradient id="${id}-fire" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".4" stop-color="#ffa53d"/><stop offset="1" stop-color="#e8481c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${id}-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".5"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
+    <pattern id="${id}-bp" width="44" height="26" patternUnits="userSpaceOnUse"><path d="M0 0h44M0 13h44M0 0v13M22 13v13" stroke="#2c120a" stroke-opacity=".5" stroke-width="2" fill="none"/></pattern>
+  </defs>
+  <ellipse cx="360" cy="496" rx="330" ry="14" fill="#000" opacity=".3"/>
+  <!-- chimney -->
+  <rect x="96" y="150" width="30" height="230" fill="#3a1b10"/><rect x="92" y="142" width="38" height="12" fill="#52281a"/>
+  <g class="wstill__smoke" fill="none" stroke="#dfe9e0" stroke-linecap="round" stroke-width="7" opacity=".35"><path d="M111 138 q-16 -22 0 -44 t0 -44"/><path d="M111 138 q18 -26 2 -52 t6 -50"/></g>
+  <!-- furnace -->
+  <path d="M120 360 h260 v134 h-260z" fill="url(#${id}-brick)"/><path d="M120 360 h260 v134 h-260z" fill="url(#${id}-bp)"/>
+  <rect x="112" y="350" width="276" height="14" fill="#6b3421"/>
+  <ellipse cx="250" cy="470" rx="110" ry="46" fill="url(#${id}-glow)"/>
+  <path d="M190 494 v-48 q60 -56 120 0 v48z" fill="#160804"/>
+  <g>${logEnd(222, 482, 9)}${logEnd(243, 484, 10)}${logEnd(266, 483, 9)}${logEnd(286, 485, 8)}</g>
+  <g class="wstill__fire"><path d="M206 486 q8 -34 22 -40 q-3 18 10 26 q4 -22 0 -34 q26 18 22 40 q8 -10 6 -22 q20 16 12 34z" fill="url(#${id}-fire)"/><path d="M228 486 q6 -18 16 -22 q0 10 8 14 q4 -8 2 -14 q12 10 8 22z" fill="#fff3bf" opacity=".85"/></g>
+  <!-- firewood stack -->
+  <g>${[0, 1, 2, 3].map((i) => logEnd(420 + i * 24, 482)).join("")}${[0, 1, 2].map((i) => logEnd(432 + i * 24, 461)).join("")}${[0, 1].map((i) => logEnd(444 + i * 24, 440)).join("")}</g>
+  <!-- vertical still -->
+  <path d="M168 350 V150 q0 -64 82 -64 q82 0 82 64 V350z" fill="url(#${id}-cu)"/>
+  <path d="M168 190h164M168 290h164" stroke="#4a1f0c" stroke-opacity=".5" stroke-width="5"/>
+  <path d="M168 187h164M168 287h164" stroke="#ffd9b0" stroke-opacity=".35" stroke-width="1.5"/>
+  <g fill="#4a1f0c" opacity=".6">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<circle cx="${180 + i * 20}" cy="190" r="1.8"/><circle cx="${180 + i * 20}" cy="290" r="1.8"/>`).join("")}</g>
+  <ellipse cx="250" cy="238" rx="30" ry="34" fill="#7a3b1c" stroke="#3d190a" stroke-width="3"/><ellipse cx="250" cy="238" rx="22" ry="26" fill="none" stroke="#eeb07a" stroke-opacity=".5"/><rect x="246" y="230" width="8" height="16" rx="2" fill="#3d190a"/>
+  <path d="M186 150 V340" stroke="#fff" stroke-opacity=".22" stroke-width="8" stroke-linecap="round"/>
+  <!-- charging funnel, basket and falling raw material -->
+  <path d="M186 74 h40 l-9 30 h-22z" fill="url(#${id}-cu)" stroke="#4a1f0c" stroke-opacity=".5"/>
+  <ellipse cx="206" cy="74" rx="20" ry="4" fill="#3d190a"/>
+  <g transform="rotate(28 150 30)"><path d="M118 18 h64 l-8 30 h-48z" fill="#9a6b3a" stroke="#5a3a1c" stroke-width="2"/><path d="M122 28h56M125 38h50M134 18l-4 30M150 18v30M166 18l4 30" stroke="#5a3a1c" stroke-opacity=".6" stroke-width="1.2" fill="none"/><ellipse cx="150" cy="18" rx="32" ry="5" fill="#c97a8e"/></g>
+  <g class="wstill__petals">${[["#d98aa0", 0], ["#e7a9b8", 7], ["#7f9a3c", -6], ["#c96a86", 4], ["#e7a9b8", -3], ["#b07a3e", 8], ["#d98aa0", -8], ["#7f9a3c", 2], ["#c96a86", -5], ["#e7a9b8", 6], ["#d98aa0", -2], ["#b07a3e", 3]].map(([c, dx], i) => `<ellipse class="wstill__petal" style="--i:${i};--dx:${dx}px" cx="${196 + dx}" cy="22" rx="7.5" ry="4.4" fill="${c}" transform="rotate(${i * 37} ${196 + dx} 22)"/>`).join("")}</g>
+  <!-- swan neck -->
+  <path d="M250 88 V62 Q250 34 282 34 H500 Q540 34 540 74 V150" fill="none" stroke="url(#${id}-pipe)" stroke-width="18" stroke-linecap="round"/>
+  <path d="M250 84 V62 Q250 40 282 40 H500 Q534 40 534 74" fill="none" stroke="#ffe2c2" stroke-opacity=".45" stroke-width="2"/>
+  <rect x="236" y="78" width="28" height="12" rx="2" fill="#7a3b1c"/>
+  <path class="wstill__vapour" d="M250 84 V62 Q250 34 282 34 H500 Q540 34 540 74 V150" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="5 17"/>
+  <!-- condenser tank with coil -->
+  <rect x="474" y="150" width="132" height="236" rx="6" fill="url(#${id}-tank)" stroke="#1c2b25" stroke-width="3"/>
+  <path d="M474 176h132M474 360h132" stroke="#1c2b25" stroke-opacity=".6" stroke-width="3"/>
+  <path d="M540 150 V182 q-44 8 0 22 q44 14 0 28 q-44 14 0 28 q44 14 0 28 q-44 14 0 28 q44 12 0 26 V386" fill="none" stroke="#e5a26a" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+  <path class="wstill__coilflow" d="M540 150 V182 q-44 8 0 22 q44 14 0 28 q-44 14 0 28 q44 14 0 28 q-44 14 0 28 q44 12 0 26 V386" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 18"/>
+  <path d="M486 164 V372" stroke="#fff" stroke-opacity=".2" stroke-width="6" stroke-linecap="round"/>
+  <!-- outlet & separator -->
+  <path d="M540 386 V404 H596" fill="none" stroke="url(#${id}-pipe)" stroke-width="8" stroke-linecap="round"/>
+  <circle class="wstill__drip" cx="600" cy="412" r="4" fill="#f2c063"/>
+  <path d="M574 494 q-18 -40 10 -62 h32 q28 22 10 62z" fill="#d9e6df" fill-opacity=".2" stroke="#e9f2ea" stroke-opacity=".6" stroke-width="2"/>
+  <path d="M572 470 h56 q4 12 -2 24 h-52 q-6 -12 -2 -24z" fill="#7fb7a4" opacity=".45"/><rect class="wstill__oil" x="573" y="440" width="55" height="30" fill="#f2c063" opacity=".92"/>
+  ${labels ? `<g>${lab(150, 430, 60, 430, "Wood fire", "end")}${lab(120, 40, 50, 60, "Raw material", "end")}${lab(168, 250, 60, 250, "Vertical still", "end")}${lab(400, 34, 400, 8, "Vapour")}${lab(606, 260, 650, 260, "Condenser")}${lab(630, 456, 656, 430, "Oil")}</g>` : ""}
+</svg>`;
+}
+
+/** Rotating text seal around the monogram. */
+export function sealSVG({ id = "seal", text = "100% ORGANIC · NO ARTIFICIAL FRAGRANCE · WOOD-FIRED DISTILLATION · " } = {}) {
+  return `<svg class="seal" viewBox="0 0 200 200" role="img" aria-label="${esc(text.replace(/ · $/, ""))}" xmlns="http://www.w3.org/2000/svg">
+  <defs><path id="${id}-p" d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0"/></defs>
+  <circle cx="100" cy="100" r="97" fill="none" stroke="currentColor" stroke-width=".8"/>
+  <circle cx="100" cy="100" r="62" fill="none" stroke="currentColor" stroke-width=".8"/>
+  <g class="seal__ring"><text font-family="Manrope, sans-serif" font-weight="600" font-size="11.2" letter-spacing="2.6" fill="currentColor"><textPath href="#${id}-p" textLength="484">${esc(text)}</textPath></text></g>
+  <image href="/images/logo-sm.webp" x="72" y="54" width="56" height="92"/>
 </svg>`;
 }
 
@@ -145,17 +259,17 @@ const ICONS = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   check: '<path d="m5 12 4.5 4.5L19 7"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  flame: '<path d="M12 3c1 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
 };
 export function icon(name, cls = "icon") {
   return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 }
 
-/** Brand mark: leaf cradling a drop. */
+/** Brand mark: the SF monogram. */
 export function logoMark(cls = "logo__mark") {
-  return `<svg class="${cls}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0f2e22" stroke="#c9a24a" stroke-width="1.2"/><path d="M11 27c0-9 5-14 17-15-1 11-6 16-17 15z" fill="#6f9e6a"/><path d="M11 27 21 17" stroke="#0f2e22" stroke-width="1.3" stroke-linecap="round"/><path d="M26 20s3 3.4 3 5.6a3 3 0 0 1-6 0c0-2.2 3-5.6 3-5.6z" fill="#e2b85c"/></svg>`;
+  return `<img class="${cls}" src="/images/logo-sm.webp" width="98" height="160" alt="">`;
 }
-
-export const faviconSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#0f2e22" stroke="#c9a24a" stroke-width="1.2"/><path d="M11 27c0-9 5-14 17-15-1 11-6 16-17 15z" fill="#6f9e6a"/><path d="M11 27 21 17" stroke="#0f2e22" stroke-width="1.3" stroke-linecap="round"/><path d="M26 20s3 3.4 3 5.6a3 3 0 0 1-6 0c0-2.2 3-5.6 3-5.6z" fill="#e2b85c"/></svg>`;
 
 /** Decorative botanical sprig used as section ornament. */
 export function sprigSVG(cls = "sprig") {
